@@ -1,19 +1,19 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>风格轮动信号台</title><meta name="theme-color" content="#7a4fd0">
+<title>风格轮动信号台</title><meta name="theme-color" content="#c0392b">
 <link rel="manifest" href="manifest.json">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(160deg,#f1eafd,#faf8ff);color:#2c1e4d}
-.wrap{max-width:720px;margin:0 auto;padding:20px 16px 40px}h1{font-size:26px;margin:6px 0 2px}.sub{color:#7768a0;font-size:14px}
-.card{background:#fff;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 4px 18px rgba(122,79,208,.10)}
-.big{font-size:64px;font-weight:800;color:#7a4fd0;line-height:1.1}
-.pill{display:inline-block;background:#efe8fd;border-radius:999px;padding:5px 12px;margin:4px 4px 0 0;font-size:13px}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(160deg,#fdf0ee,#fff8f7);color:#4d1a14}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 40px}h1{font-size:26px;margin:6px 0 2px}.sub{color:#a06a60;font-size:14px}
+.card{background:#fff;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 4px 18px rgba(192,57,43,.10)}
+.big{font-size:64px;font-weight:800;color:#c0392b;line-height:1.1}
+.pill{display:inline-block;background:#fbe7e3;border-radius:999px;padding:5px 12px;margin:4px 4px 0 0;font-size:13px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.num{font-size:24px;font-weight:700}
 .bar{height:16px;border-radius:8px;background:linear-gradient(90deg,#15936b 0 33%,#e8c547 33% 66%,#d64541 66% 100%);position:relative;margin:14px 0 6px}
-.marker{position:absolute;top:-4px;width:4px;height:24px;background:#2c1e4d;border-radius:2px}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 4px;border-bottom:1px solid #f0ebfa;text-align:right}td:first-child,th:first-child{text-align:left}
-.small{color:#8577ab;font-size:12px;line-height:1.7}canvas{width:100%;height:180px}.up{color:#d64541}.down{color:#15936b}
-.sig{background:#7a4fd0;color:#fff}.sig .t{font-size:30px;font-weight:800}
+.marker{position:absolute;top:-4px;width:4px;height:24px;background:#4d1a14;border-radius:2px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 4px;border-bottom:1px solid #f7e3df;text-align:right}td:first-child,th:first-child{text-align:left}
+.small{color:#a87a70;font-size:12px;line-height:1.7}canvas{width:100%;height:180px}.up{color:#d64541}.down{color:#15936b}
+.sig{background:#c0392b;color:#fff}.sig .t{font-size:30px;font-weight:800}
 </style></head><body><div class="wrap">
 <h1>风格轮动信号台</h1><div class="sub">创业板50 ÷ 红利低波100 · 阶梯建仓 + 定投 · <span id="date"></span> 收盘更新</div>
 <div class="card sig"><div>当前信号</div><div class="t" id="sigT">—</div><div id="sigText"></div></div>
@@ -28,7 +28,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 4px;b
 <p class="small">比值跌破0.17/0.15/0.13各买约3.33万元创业板50ETF（159949）；升破0.28切换买红利低波ETF（515100）。中间区停投、现金放货币基金（511260）。</p></div>
 <div class="card"><div class="sub">资金设置</div>
 <div style="line-height:2">阶梯总资金 <input id="ladderCap" type="number" value="100000" style="width:120px;padding:7px;border:1px solid #ddd;border-radius:9px;font-size:16px"> 元
-<button onclick="saveLadder()" style="padding:8px 14px;border:0;border-radius:9px;background:#7a4fd0;color:#fff">保存</button>
+<button onclick="saveLadder()" style="padding:8px 14px;border:0;border-radius:9px;background:#c0392b;color:#fff">保存</button>
 <div id="ladderAmt"></div></div></div>
 <div class="card"><div class="sub">近250日比值走势</div><canvas id="chart" width="680" height="180"></canvas></div>
 <div class="card"><div class="sub">近8个交易日明细</div><table id="tbl"></table></div>
@@ -65,7 +65,7 @@ fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
   rows.slice(-8).reverse().map(r=>`<tr><td>${r.date}</td><td>${r.chinext50}</td><td>${r.dividend}</td><td>${r.ratio.toFixed(4)}</td><td>${r.change_pct}%</td></tr>`).join('');
  const c=document.getElementById('chart'),x=c.getContext('2d');const data=rows.slice(-250);
  const mn=Math.min(...data.map(r=>r.ratio)),mx=Math.max(...data.map(r=>r.ratio));
- x.strokeStyle='#7a4fd0';x.lineWidth=1.8;x.beginPath();
+ x.strokeStyle='#c0392b';x.lineWidth=1.8;x.beginPath();
  data.forEach((r,i)=>{const px=i/(data.length-1)*660+10,py=165-(r.ratio-mn)/(mx-mn)*150;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
 });
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
