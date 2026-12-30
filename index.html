@@ -26,10 +26,15 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 4px;b
 </div>
 <div class="card"><div class="sub">阶梯建仓（每档只买一次）</div><div id="ladder" style="line-height:2"></div>
 <p class="small">比值跌破0.17/0.15/0.13各买约3.33万元创业板50ETF（159949）；升破0.28切换买红利低波ETF（515100）。中间区停投、现金放货币基金（511260）。</p></div>
+<div class="card"><div class="sub">资金设置</div>
+<div style="line-height:2">阶梯总资金 <input id="ladderCap" type="number" value="100000" style="width:120px;padding:7px;border:1px solid #ddd;border-radius:9px;font-size:16px"> 元
+<button onclick="saveLadder()" style="padding:8px 14px;border:0;border-radius:9px;background:#7a4fd0;color:#fff">保存</button>
+<div id="ladderAmt"></div></div></div>
 <div class="card"><div class="sub">近250日比值走势</div><canvas id="chart" width="680" height="180"></canvas></div>
 <div class="card"><div class="sub">近8个交易日明细</div><table id="tbl"></table></div>
 <p class="small">数据来源：中证指数官网、新浪财经。个人研究记录，不构成投资建议；历史分位不代表未来表现。</p>
 </div><script>
+let ladderCap=+(localStorage.getItem('ladderCap')||100000);document.getElementById('ladderCap').value=ladderCap;function saveLadder(){ladderCap=+document.getElementById('ladderCap').value||100000;localStorage.setItem('ladderCap',ladderCap);location.reload()}
 fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
  const rows=d.rows,last=rows[rows.length-1],prev=rows[rows.length-2];
  document.getElementById('date').textContent=last.date;
@@ -52,7 +57,10 @@ fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
  document.getElementById('bChg').innerHTML=fmt((last.dividend/prev.dividend-1)*100);
  document.getElementById('ladder').innerHTML=[0.17,0.15,0.13].map(x=>{
    const need=((x/last.ratio-1)*100).toFixed(1);
-   return `比值 &lt; <b>${x}</b>：买入约3.33万元 ${last.ratio<x?'（已触发）':`（还需跌${Math.abs(need)}%）`}`}).join('<br>');
+   return `比值 &lt; <b>${x}</b>：买入约${(ladderCap/3/10000).toFixed(2)}万元 ${last.ratio<x?'（已触发）':`（还需跌${Math.abs(need)}%）`}`}).join('<br>');
+ document.getElementById('ladderAmt').innerHTML=`每档金额：${ladderCap.toLocaleString()} ÷ 3 = <b>${Math.round(ladderCap/3).toLocaleString()} 元</b>`;
+ const allLo=Math.min(...rows.map(r=>r.ratio)),allHi=Math.max(...rows.map(r=>r.ratio));
+ document.getElementById('pills').innerHTML+=`<span class="pill">历史低 ${allLo.toFixed(3)}</span><span class="pill">历史高 ${allHi.toFixed(3)}</span>`;
  document.getElementById('tbl').innerHTML='<tr><th>日期</th><th>创业板50</th><th>红利低波</th><th>比值</th><th>日变动</th></tr>'+
   rows.slice(-8).reverse().map(r=>`<tr><td>${r.date}</td><td>${r.chinext50}</td><td>${r.dividend}</td><td>${r.ratio.toFixed(4)}</td><td>${r.change_pct}%</td></tr>`).join('');
  const c=document.getElementById('chart'),x=c.getContext('2d');const data=rows.slice(-250);
