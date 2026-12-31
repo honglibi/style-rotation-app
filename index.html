@@ -16,6 +16,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 4px;b
 .sig{background:#c0392b;color:#fff}.sig .t{font-size:30px;font-weight:800}
 </style></head><body><div class="wrap">
 <h1>风格轮动信号台</h1><div class="sub">创业板50 ÷ 红利低波100 · 阶梯建仓 + 定投 · <span id="date"></span> 收盘更新</div>
+<div class="card"><div class="sub">实时监测（盘中每10秒刷新）</div>
+<div class="big" style="font-size:44px"><span id="rtRatio">—</span><span style="font-size:16px"> 倍</span></div>
+<div id="rtText" style="line-height:1.9">正在获取实时行情…</div>
+<div class="small" id="rtTime"></div></div>
 <div class="card sig"><div>当前信号</div><div class="t" id="sigT">—</div><div id="sigText"></div></div>
 <div class="card"><div class="sub">最新比值</div><div class="big"><span id="ratio">—</span><span style="font-size:20px"> 倍</span></div>
 <div id="pills"></div><div class="bar"><div class="marker" id="marker"></div></div>
@@ -68,5 +72,29 @@ fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
  x.strokeStyle='#c0392b';x.lineWidth=1.8;x.beginPath();
  data.forEach((r,i)=>{const px=i/(data.length-1)*660+10,py=165-(r.ratio-mn)/(mx-mn)*150;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
 });
+let prevLowVol=null;
+function loadRT(){
+ const sc=document.createElement('script');
+ sc.src='https://qt.gtimg.cn/q=s_sz399673,s_sh515100&_='+Date.now();
+ sc.onload=()=>{
+  try{
+   const a=window.v_s_sz399673.split('~'),b=window.v_s_sh515100.split('~');
+   const cy=+a[3];
+   const est=prevLowVol?prevLowVol*(1+(+b[5])/100):null;
+   if(est){
+    const r=cy/est;
+    document.getElementById('rtRatio').textContent=r.toFixed(4);
+    const zone=r<0.16?'低位区·买创业板50':r>0.28?'高位区·买红利低波':'中间区·停投攒现金';
+    document.getElementById('rtText').innerHTML=
+     `创业板50 <b>${cy.toFixed(2)}</b>（${a[5]}%） · 红利低波100估算 <b>${est.toFixed(2)}</b>（ETF ${b[5]}%）<br><b style="color:#c0392b">${zone}</b>`;
+   }
+   document.getElementById('rtTime').textContent='更新时间 '+new Date().toLocaleTimeString('zh-CN')+' · 腾讯行情，红利低波100以515100涨跌估算，收盘后以官方数据为准';
+  }catch(e){}
+  sc.remove();
+ };
+ sc.onerror=()=>sc.remove();
+ document.head.appendChild(sc);
+}
+fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{prevLowVol=d.rows[d.rows.length-1].dividend;loadRT();setInterval(loadRT,10000)});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
